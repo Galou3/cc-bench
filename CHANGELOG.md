@@ -6,6 +6,13 @@ All notable changes to cc-bench are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `ccbench fetch-suite polyglot`: one command downloads the pinned aider
+  polyglot snapshot (curated Exercism exercises, MIT-licensed tracks), converts
+  it into a cc-bench suite with HIDDEN tests (pure unittest, no extra deps),
+  auto-validates every task, and writes an ATTRIBUTION file. Fetch-on-demand
+  only; nothing is vendored or redistributed.
+
 ## [0.3.0] - 2026-07-01
 
 ### Added

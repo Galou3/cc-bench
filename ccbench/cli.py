@@ -13,6 +13,7 @@ from .agents import available_agents, make_agent
 from .analysis import (compare_all_stratified, compare_stratified, distinct_seeds,
                        robustness, sample_size_two_proportions, summarize_condition)
 from .doctor import apply_fixes, audit, health_score, render as render_doctor, summary as doctor_summary
+from .fetchsuite import convert_polyglot, fetch_polyglot
 from .fromrepo import add_task_to_suite, make_task
 from .fromgit import make_task_from_commit
 from .htmlreport import render_html
@@ -192,6 +193,23 @@ def _cmd_from_git(args: argparse.Namespace) -> int:
     return rc
 
 
+def _cmd_fetch_suite(args: argparse.Namespace) -> int:
+    print(f"fetching pinned polyglot snapshot (cached after first run)...")
+    root = fetch_polyglot(args.cache_dir)
+    entries = convert_polyglot(root, args.lang, args.out, limit=args.n)
+    print(f"converted {len(entries)} {args.lang} exercises into {args.out} "
+          "(hidden tests, attribution included)")
+    if not args.no_validate:
+        results = validate_suite(args.out)
+        bad = [v for v in results if not v.ok]
+        print(f"validated: {len(results) - len(bad)}/{len(results)} tasks discriminate "
+              "(stub fails, reference passes)")
+        for v in bad:
+            print(f"  [BROKEN] {v.task_id} ({v.detail}) - consider removing it")
+    print(f"\ntry: ccbench run --suite {args.out} --conditions conditions --agent mock --reps 5")
+    return 0
+
+
 def _cmd_validate(args: argparse.Namespace) -> int:
     results = validate_suite(args.suite, only_task=args.task)
     if not results:
@@ -358,6 +376,15 @@ def build_parser() -> argparse.ArgumentParser:
     fg.add_argument("--suite-name", default="from-git")
     fg.add_argument("--prompt", default=None)
     fg.set_defaults(func=_cmd_from_git)
+
+    fs = sub.add_parser("fetch-suite", help="download a ready-made exercise set as a cc-bench suite")
+    fs.add_argument("source", choices=["polyglot"], help="task source (aider polyglot / Exercism)")
+    fs.add_argument("--lang", default="python", choices=["python"])
+    fs.add_argument("--n", type=int, default=10, help="max exercises to convert")
+    fs.add_argument("--out", default="suites/polyglot-python", help="suite directory to create")
+    fs.add_argument("--cache-dir", default=None)
+    fs.add_argument("--no-validate", action="store_true")
+    fs.set_defaults(func=_cmd_fetch_suite)
 
     val = sub.add_parser("validate", help="check every task discriminates (stub fails, reference passes)")
     val.add_argument("--suite", required=True, help="suite directory to validate")

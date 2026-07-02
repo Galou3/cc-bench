@@ -197,6 +197,10 @@ The hard part of "measure on your own tasks" is writing the tasks. cc-bench buil
 them from code you already have, two ways:
 
 ```bash
+# Ready-made realistic suite in one command: Exercism exercises (the aider
+# polyglot subset), converted with HIDDEN tests and auto-validated.
+ccbench fetch-suite polyglot --lang python --n 10
+
 # From your git history (SWE-bench-style, on YOUR repo): pick a commit that changed
 # source + tests; cc-bench resets the source and holds out the commit's tests.
 ccbench from-git --commit <sha> --id fix-123
@@ -240,6 +244,7 @@ language-agnostic.
 | Command | What it does |
 |---|---|
 | `ccbench doctor [--fix]` | audit (and safely fix) your `CLAUDE.md` / `AGENTS.md` / `settings.json` against the evidence |
+| `ccbench fetch-suite polyglot --lang python` | ready-made Exercism suite (aider polyglot subset) with hidden tests |
 | `ccbench from-git --commit SHA --id ID` | build a held-out task from your git history (SWE-bench-style, on your repo) |
 | `ccbench from-repo --module M --test T --id ID` | turn a single tested module into a held-out task |
 | `ccbench validate --suite DIR` | check every task discriminates (workspace fails, reference passes) |
