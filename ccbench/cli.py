@@ -16,6 +16,7 @@ from .doctor import apply_fixes, audit, health_score, render as render_doctor, s
 from .fetchsuite import convert_polyglot, fetch_polyglot
 from .fromrepo import add_task_to_suite, make_task
 from .fromgit import make_task_from_commit
+from .prove import CLAIMS, prove
 from .htmlreport import render_html
 from .report import render_csv, render_markdown, render_run_comparison
 from .runner import load_run, run_suite, run_suite_seeds, save_run
@@ -191,6 +192,24 @@ def _cmd_from_git(args: argparse.Namespace) -> int:
     rc = _validate_and_report(args.out, args.id)
     print(f"  try: ccbench run --suite {args.out} --conditions conditions --agent mock --reps 5")
     return rc
+
+
+def _cmd_prove(args: argparse.Namespace) -> int:
+    agent = _build_agent(args)
+    if agent.name == "mock":
+        print("note: the mock agent cannot read your config, so this only checks "
+              "the plumbing; expect 'not proven'. Use --agent claude for a real answer.")
+    run, c = prove(args.claim, args.suite, agent, project_dir=args.dir,
+                   reps=args.reps, seed=args.seed, progress=_progress,
+                   sandbox=args.sandbox)
+    print(f"\nprove {args.claim} ({CLAIMS[args.claim]}) on suite '{run.suite}':")
+    print(f"  config lift: {c.mean_diff:+.1%}/task  CI [{c.ci_low:+.1%}, {c.ci_high:+.1%}]  "
+          f"perm p = {c.perm_p:.4f}")
+    print(f"  tasks +{c.tasks_improved}/={c.tasks_tied}/-{c.tasks_regressed}  "
+          f"-> {c.verdict} on this suite")
+    gen = "likely" if c.sign_p < 0.05 else "not proven (add tasks: ccbench from-git)"
+    print(f"  generalizes: {gen}")
+    return 0
 
 
 def _cmd_fetch_suite(args: argparse.Namespace) -> int:
@@ -376,6 +395,20 @@ def build_parser() -> argparse.ArgumentParser:
     fg.add_argument("--suite-name", default="from-git")
     fg.add_argument("--prompt", default=None)
     fg.set_defaults(func=_cmd_from_git)
+
+    pv = sub.add_parser("prove", help="A/B your actual config file against not having it")
+    pv.add_argument("claim", choices=sorted(CLAIMS), help="what to test")
+    pv.add_argument("--suite", required=True, help="suite to measure on (e.g. from fetch-suite)")
+    pv.add_argument("--dir", default=".", help="project root holding the config file")
+    pv.add_argument("--agent", default="mock", choices=available_agents())
+    pv.add_argument("--reps", type=int, default=5)
+    pv.add_argument("--seed", type=int, default=0)
+    pv.add_argument("--sandbox", default="none", choices=["none", "docker"])
+    pv.add_argument("--mock-base-prob", type=float, default=0.5)
+    pv.add_argument("--model", default=None)
+    pv.add_argument("--permission-mode", default="acceptEdits")
+    pv.add_argument("--allowed-tools", default="Edit,Write,Read")
+    pv.set_defaults(func=_cmd_prove)
 
     fs = sub.add_parser("fetch-suite", help="download a ready-made exercise set as a cc-bench suite")
     fs.add_argument("source", choices=["polyglot"], help="task source (aider polyglot / Exercism)")

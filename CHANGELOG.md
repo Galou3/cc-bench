@@ -7,6 +7,12 @@ All notable changes to cc-bench are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `ccbench prove <claim>`: the audit-to-proof bridge. A/B your ACTUAL CLAUDE.md
+  (or AGENTS.md) against not having it, on any suite, and get the stratified
+  verdict (config lift, CI, permutation p). Linters assert; prove measures.
+- Zero-dependency MCP server (`python -m ccbench.mcp`, stdio JSON-RPC): register
+  with `claude mcp add ccbench -- python -m ccbench.mcp` and Claude can audit
+  its own setup (tools: doctor, validate_suite, power).
 - `ccbench fetch-suite polyglot`: one command downloads the pinned aider
   polyglot snapshot (curated Exercism exercises, MIT-licensed tracks), converts
   it into a cc-bench suite with HIDDEN tests (pure unittest, no extra deps),

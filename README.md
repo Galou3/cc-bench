@@ -163,6 +163,28 @@ command:
 ccbench selftest    # offline, ~1 min: must print "selftest OK"
 ```
 
+## Prove YOUR config (the audit-to-proof bridge)
+
+Linters tell you what *should* help. cc-bench tests whether YOUR file actually
+does, on a real suite:
+
+```bash
+ccbench fetch-suite polyglot --lang python --n 10
+ccbench prove claude-md --suite suites/polyglot-python --agent claude --reps 5
+# -> config lift +X%/task, CI, permutation p, verdict on this suite
+```
+
+## Let Claude audit itself (MCP)
+
+cc-bench ships a zero-dependency MCP server, so Claude Code can call it directly:
+
+```bash
+claude mcp add ccbench -- python -m ccbench.mcp
+# then ask Claude: "audit your own setup with the ccbench doctor tool"
+```
+
+Exposed tools: `doctor` (score /100 + findings), `validate_suite`, `power`.
+
 ## Guard your config in CI
 
 Add the bundled GitHub Action so every PR touching your agent config gets audited
@@ -244,6 +266,7 @@ language-agnostic.
 | Command | What it does |
 |---|---|
 | `ccbench doctor [--fix]` | audit (and safely fix) your `CLAUDE.md` / `AGENTS.md` / `settings.json` against the evidence |
+| `ccbench prove claude-md --suite DIR --agent claude` | A/B your ACTUAL CLAUDE.md vs none; verdict with CI (the audit-to-proof bridge) |
 | `ccbench fetch-suite polyglot --lang python` | ready-made Exercism suite (aider polyglot subset) with hidden tests |
 | `ccbench from-git --commit SHA --id ID` | build a held-out task from your git history (SWE-bench-style, on your repo) |
 | `ccbench from-repo --module M --test T --id ID` | turn a single tested module into a held-out task |
