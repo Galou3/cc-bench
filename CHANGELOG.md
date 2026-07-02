@@ -6,6 +6,8 @@ All notable changes to cc-bench are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-07-02
+
 ### Added
 - `ccbench prove <claim>`: the audit-to-proof bridge. A/B your ACTUAL CLAUDE.md
   (or AGENTS.md) against not having it, on any suite, and get the stratified
@@ -91,7 +93,8 @@ First public release.
 - 64 tests including a seeded **calibration** proof; sample suites in Python and
   JavaScript; MIT licensed.
 
-[Unreleased]: https://github.com/Galou3/cc-bench/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Galou3/cc-bench/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.1.0
