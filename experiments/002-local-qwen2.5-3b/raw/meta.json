@@ -1,0 +1,11 @@
+{
+  "suite": "sample",
+  "agent": "openai-compat",
+  "conditions": [
+    "baseline",
+    "with-claude-md"
+  ],
+  "seed": 0,
+  "created_utc": "2026-12-11T15:20:28+00:00",
+  "n_results": 30
+}

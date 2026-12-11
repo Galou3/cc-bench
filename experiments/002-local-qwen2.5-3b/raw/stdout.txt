@@ -1,0 +1,38 @@
+Running suite 'suites/sample' x 2 conditions x 5 reps with agent 'openai-compat'...
+  [   1/30] last: baseline/fizzbuzz rep0 -> pass      
+  [   2/30] last: baseline/fizzbuzz rep1 -> pass      
+  [   3/30] last: baseline/fizzbuzz rep2 -> pass      
+  [   4/30] last: baseline/fizzbuzz rep3 -> pass      
+  [   5/30] last: baseline/fizzbuzz rep4 -> pass      
+  [   6/30] last: baseline/parse_version rep0 -> fail      
+  [   7/30] last: baseline/parse_version rep1 -> fail      
+  [   8/30] last: baseline/parse_version rep2 -> pass      
+  [   9/30] last: baseline/parse_version rep3 -> pass      
+  [  10/30] last: baseline/parse_version rep4 -> fail      
+  [  11/30] last: baseline/dedup_stable rep0 -> pass      
+  [  12/30] last: baseline/dedup_stable rep1 -> pass      
+  [  13/30] last: baseline/dedup_stable rep2 -> pass      
+  [  14/30] last: baseline/dedup_stable rep3 -> pass      
+  [  15/30] last: baseline/dedup_stable rep4 -> pass      
+  [  16/30] last: with-claude-md/fizzbuzz rep0 -> pass      
+  [  17/30] last: with-claude-md/fizzbuzz rep1 -> pass      
+  [  18/30] last: with-claude-md/fizzbuzz rep2 -> pass      
+  [  19/30] last: with-claude-md/fizzbuzz rep3 -> pass      
+  [  20/30] last: with-claude-md/fizzbuzz rep4 -> pass      
+  [  21/30] last: with-claude-md/parse_version rep0 -> fail      
+  [  22/30] last: with-claude-md/parse_version rep1 -> fail      
+  [  23/30] last: with-claude-md/parse_version rep2 -> fail      
+  [  24/30] last: with-claude-md/parse_version rep3 -> pass      
+  [  25/30] last: with-claude-md/parse_version rep4 -> pass      
+  [  26/30] last: with-claude-md/dedup_stable rep0 -> pass      
+  [  27/30] last: with-claude-md/dedup_stable rep1 -> pass      
+  [  28/30] last: with-claude-md/dedup_stable rep2 -> pass      
+  [  29/30] last: with-claude-md/dedup_stable rep3 -> pass      
+  [  30/30] last: with-claude-md/dedup_stable rep4 -> pass      
+Results (suite=sample, agent=openai-compat, n=30):
+  baseline              80.0%  CI[54.8%, 93.0%]  (12/15)
+  with-claude-md        80.0%  CI[54.8%, 93.0%]  (12/15)
+vs baseline `baseline` (stratified by task; perm p, holm-adjusted):
+  with-claude-md        +0.0%/task  p=1.0000  tasks +0/=3/-0  -> not proven on this suite (generalizes: not proven)
+Saved to <scratch dir>/runs/20261211T152028Z
+exit=0
