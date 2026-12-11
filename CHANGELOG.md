@@ -15,7 +15,7 @@ All notable changes to cc-bench are documented here. The format follows
   the memorized training solutions do not, so invent scores abstraction, not
   recall. Design and 43 sources in INNOVATION.md.
 - `ccbench ladder <run>`: pass rate per rung and the refute-vs-invent gap,
-  paired by world, with a Student-t interval (a world-level percentile
+  paired by world index, with a Student-t interval (a world-level percentile
   bootstrap gave 10.6% to 14.4% false positives and was rejected). No interval
   below 3 worlds or when every world shows the same gap; mean `nlift` counts an
   invent trial without a score as 0.

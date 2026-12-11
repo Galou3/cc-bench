@@ -42,6 +42,11 @@ as `sort_asc`, `cumsum`, `keep_even`). One world yields three tasks:
 `refute` is search-friendly, `solve` is a posed problem, `invent` asks for the
 vocabulary of the world.
 
+`solve` and `invent` are built from the blocks of the world. `refute` is not:
+its conjecture is drawn from the same seed and world index, but the generator
+never looks at the blocks. A world therefore pairs the rungs by seed index, not
+by a shared difficulty.
+
 ### How `invent` is scored
 
 A fixed breadth-first searcher composes at most 3 steps, each a primitive or one
@@ -71,8 +76,8 @@ ccbench ladder runs/latest
 
 `innovation-suite` validates every task (the empty submission fails, the
 reference passes). `ladder` prints the pass rate of each rung per condition, the
-mean `nlift`, and the gap `refute - invent` paired by world, with a Student-t
-95% interval over worlds. No interval is printed below 3 worlds, or when every
+mean `nlift`, and the gap `refute - invent` paired by world index, with a
+Student-t 95% interval over worlds. No interval is printed below 3 worlds, or when every
 world shows exactly the same gap (zero variance across worlds): the output
 says so instead of showing an interval reduced to a point. The mean `nlift`
 covers every graded `invent` trial: a trial with no score (invalid or missing
@@ -114,8 +119,15 @@ use `--sandbox docker`.
   small synthetic world, not founding a field of mathematics.
 - The blocks are planted, so `invent` is convergent rediscovery of a hidden
   structure, the minimal executable form of concept invention.
-- Difficulty is calibrated only against the mock agent. No real agent has been
-  run on it yet.
+- Difficulty is not calibrated. The mock agent passes with an injected
+  probability by copying the reference, so it tests the pipeline and says
+  nothing about how hard a rung is. No real agent has been run on it yet.
+- The absolute `refute - invent` gap is not interpretable. Its sign and size
+  depend on arbitrary settings: conjectures that differ on 0.5-5% of random
+  inputs, a pass threshold of `nlift >= 0.5`. The interval only tests whether
+  the gap differs from 0 on a given suite (calibration under Statistics); only
+  a gap compared between conditions or between agents says something about a
+  setup.
 
 ## Next rungs
 

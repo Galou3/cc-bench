@@ -1,7 +1,7 @@
 """The innovation ladder: refute / solve / invent rungs built on seeded synthetic worlds.
 
 Each world is a secret set of reusable building blocks (chains of the list DSL in
-``innov_core``). The same world yields three tasks, all graded by execution:
+``innov_core``). A world index yields three tasks, all graded by execution:
 
 - refute: find a counterexample to a false conjecture P == Q (search-friendly).
 - solve:  induce one hidden program from examples (a posed problem).
@@ -9,9 +9,12 @@ Each world is a secret set of reusable building blocks (chains of the list DSL i
   of the world; scored as the lift over memorizing the training solutions
   (the DreamCoder/LILO frozen-library protocol, made judge-free and seeded).
 
-The gap between rungs, measured on the same worlds and the same agent, is the
-quantity of interest. Worlds come from a seed, so a private seed gives tasks no
-model can have seen.
+solve and invent are built from the blocks of the world. refute is not: its
+conjecture comes from the same seed and world index but never uses the blocks.
+The gap between rungs is therefore paired by world index, not by a shared
+difficulty, and rung difficulty is not calibrated: compare the gap between
+conditions or between agents, do not read its absolute value. Worlds come from
+a seed, so a private seed gives tasks no model can have seen.
 """
 
 from __future__ import annotations
@@ -350,7 +353,7 @@ def _t_mean_ci(values):
 
 
 def ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> list[LadderRow]:
-    """Per condition: pass rate per rung and the paired-by-world gap ``low - high``."""
+    """Per condition: pass rate per rung and the gap ``low - high`` paired by world index."""
     rows = []
     for cond in run.conditions:
         by = {}
@@ -392,7 +395,7 @@ def render_ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> s
                      "not from a model. They test the pipeline, not innovation.")
     lines.append(f"Innovation ladder: suite={run.suite} agent={run.agent}")
     head = f"  {'condition':18}" + "".join(f"{r:>22}" for r in RUNGS)
-    lines.append(head + f"{'mean nlift':>12}   gap {low}-{high} (paired by world)")
+    lines.append(head + f"{'mean nlift':>12}   gap {low}-{high} (paired by world index)")
     for row in ladder(run, low, high):
         cells = "".join(f"{s.rate:7.0%} [{s.ci_low:4.0%},{s.ci_high:4.0%}] n={s.n:<3}"
                         for s in (row.rungs[r] for r in RUNGS))
@@ -406,8 +409,9 @@ def render_ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> s
         else:
             gap = f"{row.gap:+.0%} CI[{row.gap_ci[0]:+.0%}, {row.gap_ci[1]:+.0%}] over {row.worlds} worlds"
         lines.append(f"  {row.condition:18}{cells}{nl}   {gap}")
-    lines.append("A positive gap with a CI above 0 means the agent is reliably better at "
-                 f"{low} than at {high} on the same worlds.")
+    lines.append(f"A positive gap with a CI above 0 means the agent passes {low} more often "
+                 f"than {high} on this suite. Rung difficulty is not calibrated: compare the "
+                 "gap between conditions or agents, not its absolute value.")
     return "\n".join(lines)
 
 

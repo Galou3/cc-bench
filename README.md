@@ -307,7 +307,7 @@ language-agnostic.
 | `ccbench from-git --commit SHA --id ID` | build a held-out task from your git history (SWE-bench-style, on your repo) |
 | `ccbench from-repo --module M --test T --id ID` | turn a single tested module into a held-out task |
 | `ccbench innovation-suite --seed N` | generate the [innovation ladder](INNOVATION.md): refute / solve / invent tasks on secret seeded worlds |
-| `ccbench ladder runs/latest` | pass rate per rung and the refute-vs-invent gap, paired by world |
+| `ccbench ladder runs/latest` | pass rate per rung and the refute-vs-invent gap, paired by world index (compare it between conditions or agents) |
 | `ccbench validate --suite DIR` | check every task discriminates (workspace fails, reference passes) |
 | `ccbench init` | scaffold a runnable starter suite + conditions into any repo |
 | `ccbench run --agent mock\|claude\|codex\|openai-compat` | run a suite across conditions; save a report |
