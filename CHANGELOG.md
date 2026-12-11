@@ -6,6 +6,20 @@ All notable changes to cc-bench are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `ccbench innovation-suite`: the innovation ladder. Each seeded world hides 4
+  reusable building blocks and yields three execution-graded tasks: refute a
+  false conjecture, solve a posed induction problem, and invent definitions
+  that let a fixed depth-3 searcher solve unseen tasks of the world. Held-out
+  tasks are kept only if the true blocks reach them while the primitives and
+  the memorized training solutions do not, so invent scores abstraction, not
+  recall. Design and 43 sources in INNOVATION.md.
+- `ccbench ladder <run>`: pass rate per rung and the refute-vs-invent gap,
+  paired by world, with a Student-t interval (a world-level percentile
+  bootstrap was measured at 10-14% false positives and rejected).
+- Mock agent: `mock_success_prob_by_tag` plants per-rung effects so the ladder
+  can be checked against a known gap.
+
 ## [0.4.0] - 2026-07-02
 
 ### Added

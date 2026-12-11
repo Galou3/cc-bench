@@ -48,6 +48,10 @@ See [PRIOR_ART.md](PRIOR_ART.md). The biggest levers, ordered:
    IDs, @import cycles, frontmatter/schema validation), each still EVIDENCE-cited.
 5. **Coverage:** real Go/Java/C++ suites, harden the Codex adapter, optional Docker
    sandbox for untrusted code.
+6. **Innovation ladder ([INNOVATION.md](INNOVATION.md)).** Shipped: refute / solve /
+   invent rungs on seeded worlds, `ccbench ladder`. Next: a pilot on a real agent
+   (needs an explicit go, costs quota) to calibrate difficulty, then the theory,
+   latent and transfer rungs.
 
 ## SMART objectives (12-month horizon)
 

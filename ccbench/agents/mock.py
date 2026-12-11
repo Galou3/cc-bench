@@ -35,6 +35,11 @@ class MockAgent:
 
     def run(self, ctx: RunContext) -> AgentRunInfo:
         prob = float(ctx.condition.metadata.get("mock_success_prob", self.base_prob))
+        by_tag = ctx.condition.metadata.get("mock_success_prob_by_tag") or {}
+        for tag in ctx.task.tags:
+            if tag in by_tag:
+                prob = float(by_tag[tag])
+                break
         draw = _uniform01(ctx.seed, ctx.task.id, ctx.condition.name, ctx.rep)
         success = draw < prob
 

@@ -18,6 +18,7 @@ from .fromrepo import add_task_to_suite, make_task
 from .fromgit import make_task_from_commit
 from .prove import CLAIMS, prove
 from .htmlreport import render_html
+from .innovation import RUNGS, render_ladder, write_suite
 from .report import render_csv, render_markdown, render_run_comparison
 from .runner import load_run, run_suite, run_suite_seeds, save_run
 from .scaffold import next_steps, scaffold
@@ -229,6 +230,28 @@ def _cmd_fetch_suite(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_innovation_suite(args: argparse.Namespace) -> int:
+    print(f"generating {args.worlds} world(s) x 3 rungs from seed {args.seed} "
+          "(about 15 s per world)...")
+    entries = write_suite(args.out, seed=args.seed, worlds=args.worlds)
+    print(f"wrote {len(entries)} tasks to {args.out}")
+    if not args.no_validate:
+        results = validate_suite(args.out)
+        bad = [v for v in results if not v.ok]
+        print(f"validated: {len(results) - len(bad)}/{len(results)} tasks discriminate "
+              "(stub fails, reference passes)")
+        if bad:
+            return 1
+    print(f"\ntry: ccbench run --suite {args.out} --conditions conditions --agent mock --reps 3")
+    print("then: ccbench ladder runs/latest")
+    return 0
+
+
+def _cmd_ladder(args: argparse.Namespace) -> int:
+    print(render_ladder(load_run(args.run_dir), low=args.low, high=args.high))
+    return 0
+
+
 def _cmd_validate(args: argparse.Namespace) -> int:
     results = validate_suite(args.suite, only_task=args.task)
     if not results:
@@ -418,6 +441,21 @@ def build_parser() -> argparse.ArgumentParser:
     fs.add_argument("--cache-dir", default=None)
     fs.add_argument("--no-validate", action="store_true")
     fs.set_defaults(func=_cmd_fetch_suite)
+
+    inv = sub.add_parser("innovation-suite",
+                         help="generate the innovation ladder (refute / solve / invent) from a seed")
+    inv.add_argument("--out", default="suites/innovation", help="suite directory to create")
+    inv.add_argument("--seed", type=int, default=0,
+                     help="world seed; use a private one so no model can have seen the tasks")
+    inv.add_argument("--worlds", type=int, default=3)
+    inv.add_argument("--no-validate", action="store_true")
+    inv.set_defaults(func=_cmd_innovation_suite)
+
+    lad = sub.add_parser("ladder", help="per-rung pass rates and the refute-vs-invent gap of a run")
+    lad.add_argument("run_dir", help="run directory (e.g. runs/latest)")
+    lad.add_argument("--low", default="refute", choices=list(RUNGS))
+    lad.add_argument("--high", default="invent", choices=list(RUNGS))
+    lad.set_defaults(func=_cmd_ladder)
 
     val = sub.add_parser("validate", help="check every task discriminates (stub fails, reference passes)")
     val.add_argument("--suite", required=True, help="suite directory to validate")
