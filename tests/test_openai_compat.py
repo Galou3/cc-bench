@@ -198,6 +198,27 @@ def test_request_timeout_is_an_agent_failure(api, tmp_path):
     assert info.detail.startswith("error: request timed out") and not info.error
 
 
+def test_files_over_the_size_cap_are_reported_not_silently_dropped(api, tmp_path):
+    api.reply = (200, _chat('<file path="add.py">\nA = 1\n</file>', 5000, 5))
+    ctx = _ctx(tmp_path)
+    (ctx.workspace / "big.py").write_text("x = 1\n" * 5000, encoding="utf-8")
+    info = _agent(api).run(ctx)
+    assert "x = 1\nx = 1" not in api.requests[0][2]["messages"][-1]["content"]
+    assert "1 file(s) not shown to the model (size cap): big.py" in info.detail
+    assert "truncated" not in info.detail
+
+
+def test_prompt_token_count_far_below_the_prompt_size_is_flagged(api, tmp_path):
+    reply = '<file path="add.py">\nA = 1\n</file>'
+    ctx = _ctx(tmp_path)
+    (ctx.workspace / "long.py").write_text("x = 1\n" * 3000, encoding="utf-8")
+    api.reply = (200, _chat(reply, 1000, 5))
+    info = _agent(api).run(ctx)
+    assert "wrote 1 file(s)" in info.detail and "prompt probably truncated by the server" in info.detail
+    api.reply = (200, _chat(reply, 6000, 5))
+    assert "truncated" not in _agent(api).run(ctx).detail
+
+
 def test_parse_files_strict_format():
     assert parse_files('<file path="a.py">\nx = 1\n</file>') == [("a.py", "x = 1\n")]
     with pytest.raises(ValueError):

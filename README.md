@@ -229,7 +229,23 @@ A server that is unreachable or answers with an HTTP error is recorded as
 `error` and left out of the pass rate; a request that times out or a reply
 without file blocks counts as an agent failure. Each line of `results.jsonl`
 keeps the adapter's own note in `agent_detail`, next to the grader's `detail`.
-No tool loop, so the model cannot run the tests. A first 30-trial run of `qwen2.5:3b` on the sample
+No tool loop, so the model cannot run the tests.
+
+Context limit, read this before a suite larger than `suites/sample`: the
+adapter sends every text file of the workspace, up to 20000 characters per file
+and 60000 in total, and does not set the server's context length. Files past
+those caps are not sent; `agent_detail` lists them. Ollama 0.32.4 picks its
+default context length from the VRAM (4k, 32k or 256k per `ollama serve
+--help`): it was 4096 tokens for `qwen2.5:3b` on the 8 GB card used here, and
+a 59563-character prompt came back as HTTP 200 with `prompt_tokens = 2050`
+and no error. The prompt is cut silently and the trial is still graded. The
+adapter adds "prompt probably truncated by the server" to `agent_detail` when
+it sent more than 10 characters per prompt token counted (the three sample
+tasks measure 3.3 to 3.4); this is a heuristic and the outcome is unchanged.
+Which part of the prompt Ollama drops was not checked. Raise the limit on the
+server (`OLLAMA_CONTEXT_LENGTH`) and look for that note before trusting a run.
+
+A first 30-trial run of `qwen2.5:3b` on the sample
 suite is in [experiments/002-local-qwen2.5-3b](experiments/002-local-qwen2.5-3b/README.md)
 (80% in both arms, not proven).
 

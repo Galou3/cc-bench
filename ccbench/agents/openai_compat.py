@@ -28,6 +28,10 @@ DEFAULT_MODEL = "qwen2.5:3b"
 API_KEY_ENV = "CCBENCH_OPENAI_API_KEY"
 MAX_FILE_CHARS = 20000
 MAX_TOTAL_CHARS = 60000
+# Above this many characters sent per prompt token counted by the server, the
+# prompt was most likely cut to the server's context length (measured on Ollama
+# with qwen2.5:3b: 3.3 to 3.4 on suites/sample, 29 on a truncated prompt).
+TRUNCATION_CHARS_PER_TOKEN = 10
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv"}
 
 SYSTEM_PROMPT = """You are a coding agent working on the files shown below.
@@ -49,9 +53,12 @@ class ReplyError(ValueError):
     pass
 
 
-def collect_files(workspace: Path) -> list[tuple[str, str]]:
-    """Text files of the workspace as ``(posix relative path, content)``, size-capped."""
-    out, total = [], 0
+def collect_files(workspace: Path) -> tuple[list[tuple[str, str]], list[str]]:
+    """Text files of the workspace as ``(posix relative path, content)``, size-capped.
+
+    Also returns the paths of the text files left out by the size caps.
+    """
+    out, omitted, total = [], [], 0
     for path in sorted(workspace.rglob("*")):
         rel = path.relative_to(workspace)
         if not path.is_file() or any(p in SKIP_DIRS for p in rel.parts):
@@ -61,10 +68,11 @@ def collect_files(workspace: Path) -> list[tuple[str, str]]:
         except (UnicodeDecodeError, OSError):
             continue
         if len(text) > MAX_FILE_CHARS or total + len(text) > MAX_TOTAL_CHARS:
+            omitted.append(rel.as_posix())
             continue
         total += len(text)
         out.append((rel.as_posix(), text))
-    return out
+    return out, omitted
 
 
 def build_messages(prompt: str, files: list[tuple[str, str]]) -> list[dict]:
@@ -171,8 +179,9 @@ class OpenAICompatAgent:
             return json.loads(resp.read().decode("utf-8"))
 
     def run(self, ctx: RunContext) -> AgentRunInfo:
-        payload = {"model": self.model, "stream": False,
-                   "messages": build_messages(ctx.task.prompt, collect_files(ctx.workspace))}
+        files, omitted = collect_files(ctx.workspace)
+        messages = build_messages(ctx.task.prompt, files)
+        payload = {"model": self.model, "stream": False, "messages": messages}
         if self.temperature is not None:
             payload["temperature"] = self.temperature
         timeout = self.timeout_s or ctx.task.timeout_s
@@ -190,15 +199,23 @@ class OpenAICompatAgent:
             usage, text = parse_reply(body)
         except ReplyError as exc:
             return AgentRunInfo(Usage(), f"error: {exc}", error=True)
+        warn = ""
+        if omitted:
+            warn += (f"; {len(omitted)} file(s) not shown to the model (size cap): "
+                     + ", ".join(omitted[:5]) + (", ..." if len(omitted) > 5 else ""))
+        sent = sum(len(m["content"]) for m in messages)
+        if 0 < usage.input_tokens * TRUNCATION_CHARS_PER_TOKEN < sent:
+            warn += (f"; prompt probably truncated by the server ({sent} chars sent, "
+                     f"{usage.input_tokens} prompt tokens counted)")
         try:
-            files = parse_files(text)
+            replied = parse_files(text)
         except ReplyError as exc:
-            return AgentRunInfo(usage, f"error: {exc}")
-        written, refused = write_files(ctx.workspace, files)
+            return AgentRunInfo(usage, f"error: {exc}{warn}")
+        written, refused = write_files(ctx.workspace, replied)
         note = f"{self.model}: wrote {written} file(s)"
         if refused:
             note += f", refused {len(refused)} path(s) (outside the workspace or not writable)"
-        return AgentRunInfo(usage, note)
+        return AgentRunInfo(usage, note + warn)
 
 
 __all__ = ["OpenAICompatAgent", "parse_reply", "parse_files", "safe_target", "write_files",
