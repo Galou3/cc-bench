@@ -119,6 +119,39 @@ def test_refuses_paths_outside_workspace(api, tmp_path, bad):
     assert safe_target(ctx.workspace, bad) is None
 
 
+@pytest.mark.parametrize("bad", ["add.py/fixed.py", "what?.py", "a*b.py", "a|b.py"])
+def test_unwritable_path_does_not_crash_the_run(api, tmp_path, bad):
+    api.reply = (200, _chat(f'<file path="{bad}">\nX = 1\n</file>\n<file path="ok.py">\nOK = 1\n</file>'))
+    ctx = _ctx(tmp_path)
+    info = _agent(api).run(ctx)
+    assert "wrote" in info.detail and (ctx.workspace / "ok.py").exists()
+    assert (ctx.workspace / "add.py").read_text(encoding="utf-8").endswith("return a - b\n")
+
+
+def test_file_then_directory_of_the_same_name_is_refused(api, tmp_path):
+    api.reply = (200, _chat('<file path="pkg">\nA = 1\n</file>\n<file path="pkg/a.py">\nB = 1\n</file>'))
+    ctx = _ctx(tmp_path)
+    info = _agent(api).run(ctx)
+    assert "wrote 1 file(s)" in info.detail and "refused 1 path(s)" in info.detail
+    assert (ctx.workspace / "pkg").read_text(encoding="utf-8") == "A = 1\n"
+
+
+def test_content_that_is_not_valid_text_leaves_the_file_untouched(api, tmp_path):
+    api.reply = (200, _chat('<file path="add.py">\nX = "\ud800"\n</file>'))
+    ctx = _ctx(tmp_path)
+    info = _agent(api).run(ctx)
+    assert "wrote 0 file(s)" in info.detail and "refused 1 path(s)" in info.detail
+    assert (ctx.workspace / "add.py").read_text(encoding="utf-8").endswith("return a - b\n")
+
+
+@pytest.mark.parametrize("tokens", ["n/a", "12.5", [1], {"a": 1}, 1e400, -3])
+def test_unusable_token_counts_are_zero_not_a_crash(api, tmp_path, tokens):
+    api.reply = (200, _chat('<file path="a.py">\nA = 1\n</file>', tokens, tokens))
+    info = _agent(api).run(_ctx(tmp_path))
+    assert info.usage.input_tokens == 0 and info.usage.output_tokens == 0
+    assert "wrote 1 file(s)" in info.detail
+
+
 def test_safe_target_accepts_nested_relative_path(tmp_path):
     assert safe_target(tmp_path, "a/b/c.py") == (tmp_path / "a" / "b" / "c.py").resolve()
 

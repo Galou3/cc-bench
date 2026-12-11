@@ -2,8 +2,9 @@
 
 One request per run: the model gets the task prompt and the workspace files and
 answers with whole files in a strict tagged format, which are written back into
-the workspace. Stdlib only. Network errors and malformed replies never raise:
-they leave the workspace untouched, so the run is graded as an agent failure.
+the workspace. Stdlib only. Network errors, malformed replies and paths that
+cannot be written do not raise: the run goes on and is graded on what the
+workspace holds, so a reply that changes nothing counts as an agent failure.
 """
 
 from __future__ import annotations
@@ -69,12 +70,19 @@ def build_messages(prompt: str, files: list[tuple[str, str]]) -> list[dict]:
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
+def _count(value) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 def parse_reply(body: dict) -> tuple[Usage, str]:
     """Extract ``(usage, assistant text)`` from a chat/completions response body."""
     u = body.get("usage") if isinstance(body, dict) else None
     u = u if isinstance(u, dict) else {}
-    usage = Usage(input_tokens=int(u.get("prompt_tokens", 0) or 0),
-                  output_tokens=int(u.get("completion_tokens", 0) or 0), num_turns=1)
+    usage = Usage(input_tokens=_count(u.get("prompt_tokens")),
+                  output_tokens=_count(u.get("completion_tokens")), num_turns=1)
     try:
         text = body["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
@@ -109,17 +117,31 @@ def safe_target(workspace: Path, rel: str) -> Path | None:
     return target
 
 
-def write_files(workspace: Path, files: list[tuple[str, str]]) -> tuple[int, list[str]]:
-    """Write files inside the workspace; return ``(written, refused paths)``."""
-    written, refused = 0, []
-    for rel, content in files:
+def _write_one(workspace: Path, rel: str, content: str) -> bool:
+    try:
         target = safe_target(workspace, rel)
         if target is None or target.is_dir():
-            refused.append(rel)
-            continue
+            return False
+        data = content.encode("utf-8")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8", newline="\n")
-        written += 1
+        target.write_bytes(data)
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def write_files(workspace: Path, files: list[tuple[str, str]]) -> tuple[int, list[str]]:
+    """Write files inside the workspace; return ``(written, refused paths)``.
+
+    A path is refused when it escapes the workspace or cannot be written (name
+    the OS rejects, parent that is a file, content that is not valid text).
+    """
+    written, refused = 0, []
+    for rel, content in files:
+        if _write_one(workspace, rel, content):
+            written += 1
+        else:
+            refused.append(rel)
     return written, refused
 
 
@@ -170,7 +192,7 @@ class OpenAICompatAgent:
         written, refused = write_files(ctx.workspace, files)
         note = f"{self.model}: wrote {written} file(s)"
         if refused:
-            note += f", refused {len(refused)} path(s) outside the workspace"
+            note += f", refused {len(refused)} path(s) (outside the workspace or not writable)"
         return AgentRunInfo(usage, note)
 
 
