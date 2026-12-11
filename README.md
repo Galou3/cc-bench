@@ -270,6 +270,8 @@ language-agnostic.
 | `ccbench fetch-suite polyglot --lang python` | ready-made Exercism suite (aider polyglot subset) with hidden tests |
 | `ccbench from-git --commit SHA --id ID` | build a held-out task from your git history (SWE-bench-style, on your repo) |
 | `ccbench from-repo --module M --test T --id ID` | turn a single tested module into a held-out task |
+| `ccbench innovation-suite --seed N` | generate the [innovation ladder](INNOVATION.md): refute / solve / invent tasks on secret seeded worlds |
+| `ccbench ladder runs/latest` | pass rate per rung and the refute-vs-invent gap, paired by world |
 | `ccbench validate --suite DIR` | check every task discriminates (workspace fails, reference passes) |
 | `ccbench init` | scaffold a runnable starter suite + conditions into any repo |
 | `ccbench run --agent mock\|claude\|codex` | run a suite across conditions; save a report |
@@ -290,6 +292,7 @@ language-agnostic.
 | `tests/` | the test suite, incl. calibration and anti-tampering proofs |
 | `EVIDENCE.md` | 40 cited sources behind every recommendation |
 | `METHODOLOGY.md` | stats + threats to validity |
+| `INNOVATION.md` | the innovation ladder: design, scoring, limits, 43 sources |
 | `.github/workflows/ci.yml` | CI: pytest 3.10-3.12 + mock smoke on every push |
 
 ## En français
