@@ -21,10 +21,15 @@ class RunContext:
 @dataclass(frozen=True, slots=True)
 class AgentRunInfo:
     """What the agent reports back. The harness records usage; ``detail`` is an
-    optional short note (e.g. an error tail) surfaced in the run record."""
+    optional short note (e.g. an error tail) surfaced in the run record.
+
+    ``error`` marks an infrastructure failure (server unreachable, HTTP error):
+    the run is recorded as Outcome.ERROR and left out of the pass rate.
+    """
 
     usage: Usage
     detail: str = ""
+    error: bool = False
 
 
 @runtime_checkable

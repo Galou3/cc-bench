@@ -1,5 +1,6 @@
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -16,6 +17,7 @@ class FakeAPI:
 
     def __init__(self):
         self.reply = (200, {})
+        self.delay = 0.0
         self.requests = []
         api = self
 
@@ -24,6 +26,7 @@ class FakeAPI:
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 api.requests.append((self.path, dict(self.headers), json.loads(body)))
                 status, payload = api.reply
+                time.sleep(api.delay)
                 data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -163,29 +166,36 @@ def test_safe_target_accepts_nested_relative_path(tmp_path):
     (200, {"choices": [{"message": {"content": None}}]}),
     (200, {"unexpected": True}),
 ])
-def test_bad_responses_are_agent_failures_not_crashes(api, tmp_path, reply):
+def test_bad_responses_are_infrastructure_errors_not_crashes(api, tmp_path, reply):
     api.reply = reply
     ctx = _ctx(tmp_path)
     info = _agent(api).run(ctx)
-    assert info.detail.startswith("error:")
+    assert info.detail.startswith("error:") and info.error
     assert (ctx.workspace / "add.py").read_text(encoding="utf-8").endswith("return a - b\n")
 
 
 def test_reply_without_file_blocks_is_a_failure_with_tokens_kept(api, tmp_path):
     api.reply = (200, _chat("I think you should change the minus to a plus.", 10, 5))
     info = _agent(api).run(_ctx(tmp_path))
-    assert info.detail.startswith("error: no <file> block")
+    assert info.detail.startswith("error: no <file> block") and not info.error
     assert info.usage.input_tokens == 10 and info.usage.output_tokens == 5
 
 
-def test_unreachable_server_is_an_agent_failure(tmp_path):
+def test_unreachable_server_is_an_infrastructure_error(tmp_path):
     fake = FakeAPI()
     url = fake.url
     fake.close()
     agent = make_agent("openai-compat", base_url=url, timeout_s=5)
     info = agent.run(_ctx(tmp_path))
-    assert info.detail.startswith("error: request failed")
+    assert info.detail.startswith("error: request failed") and info.error
     assert info.usage.num_turns == 0
+
+
+def test_request_timeout_is_an_agent_failure(api, tmp_path):
+    api.reply = (200, _chat('<file path="a.py">\nA = 1\n</file>'))
+    api.delay = 1.0
+    info = _agent(api, timeout_s=0.2).run(_ctx(tmp_path))
+    assert info.detail.startswith("error: request timed out") and not info.error
 
 
 def test_parse_files_strict_format():

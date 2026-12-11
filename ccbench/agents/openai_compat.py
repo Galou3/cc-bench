@@ -2,9 +2,12 @@
 
 One request per run: the model gets the task prompt and the workspace files and
 answers with whole files in a strict tagged format, which are written back into
-the workspace. Stdlib only. Network errors, malformed replies and paths that
-cannot be written do not raise: the run goes on and is graded on what the
-workspace holds, so a reply that changes nothing counts as an agent failure.
+the workspace. Stdlib only. Nothing here raises into the sweep:
+
+- server unreachable, HTTP error, body that is not a chat completion: reported
+  as an infrastructure error (Outcome.ERROR, left out of the pass rate);
+- request timeout, reply without file blocks, paths that cannot be written:
+  the workspace is graded as it stands, so they count as agent failures.
 """
 
 from __future__ import annotations
@@ -176,15 +179,17 @@ class OpenAICompatAgent:
         try:
             body = self._post(payload, timeout)
         except urllib.error.HTTPError as exc:
-            return AgentRunInfo(Usage(), f"error: HTTP {exc.code} from {self.base_url}")
+            return AgentRunInfo(Usage(), f"error: HTTP {exc.code} from {self.base_url}", error=True)
         except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
-            return AgentRunInfo(Usage(), f"error: request failed: {exc}"[:200])
+            if isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+                return AgentRunInfo(Usage(), f"error: request timed out after {timeout}s")
+            return AgentRunInfo(Usage(), f"error: request failed: {exc}"[:200], error=True)
         except (ValueError, UnicodeDecodeError) as exc:
-            return AgentRunInfo(Usage(), f"error: response is not JSON: {exc}"[:200])
+            return AgentRunInfo(Usage(), f"error: response is not JSON: {exc}"[:200], error=True)
         try:
             usage, text = parse_reply(body)
         except ReplyError as exc:
-            return AgentRunInfo(Usage(), f"error: {exc}")
+            return AgentRunInfo(Usage(), f"error: {exc}", error=True)
         try:
             files = parse_files(text)
         except ReplyError as exc:

@@ -145,6 +145,7 @@ class RunResult:
     agent: str = "mock"
     seed: int | None = None
     detail: str = ""  # tail of verify output, or the error message on ERROR
+    agent_detail: str = ""  # the agent's own note, kept next to the grader's
 
     @property
     def passed(self) -> bool:
@@ -161,6 +162,7 @@ class RunResult:
             "agent": self.agent,
             "seed": self.seed,
             "detail": self.detail,
+            "agent_detail": self.agent_detail,
         }
 
     @classmethod
@@ -175,6 +177,7 @@ class RunResult:
             agent=str(d.get("agent", "mock")),
             seed=d.get("seed"),
             detail=str(d.get("detail", "")),
+            agent_detail=str(d.get("agent_detail", "")),
         )
 
 

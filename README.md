@@ -224,9 +224,12 @@ ccbench run --suite suites/sample --conditions conditions \
 `openai-compat` talks to any OpenAI-compatible `/v1/chat/completions` API
 (default `--base-url http://localhost:11434/v1`, i.e. Ollama). It is single
 shot: the model sees the task and the workspace files and answers with whole
-files in `<file path="...">` blocks; paths outside the workspace are refused,
-and network or format errors count as agent failures. No tool loop, so the
-model cannot run the tests. A first 30-trial run of `qwen2.5:3b` on the sample
+files in `<file path="...">` blocks; paths outside the workspace are refused.
+A server that is unreachable or answers with an HTTP error is recorded as
+`error` and left out of the pass rate; a request that times out or a reply
+without file blocks counts as an agent failure. Each line of `results.jsonl`
+keeps the adapter's own note in `agent_detail`, next to the grader's `detail`.
+No tool loop, so the model cannot run the tests. A first 30-trial run of `qwen2.5:3b` on the sample
 suite is in [experiments/002-local-qwen2.5-3b](experiments/002-local-qwen2.5-3b/README.md)
 (80% in both arms, not proven).
 

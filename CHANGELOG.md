@@ -22,8 +22,14 @@ All notable changes to cc-bench are documented here. The format follows
 - `--agent openai-compat`: adapter for any OpenAI-compatible
   `/v1/chat/completions` API, Ollama on localhost by default (`--base-url`,
   `--model`, default `qwen2.5:3b`). Stdlib only. Single shot: whole files in
-  `<file path="...">` blocks, paths outside the workspace refused, network and
-  format errors graded as agent failures, tokens taken from the API usage block.
+  `<file path="...">` blocks, paths outside the workspace or not writable
+  refused, tokens taken from the API usage block. Unreachable server, HTTP
+  error or a body that is not a chat completion: recorded as `error`, left out
+  of the pass rate. Timeout or reply without file blocks: agent failure.
+- `results.jsonl` gains `agent_detail`: the agent's own note is kept next to
+  the grader's `detail` instead of being dropped whenever the grader prints
+  something. Agents can flag an infrastructure failure (`AgentRunInfo.error`),
+  which the runner records as `error` without grading.
 - `experiments/002-local-qwen2.5-3b`: first real run of that adapter, 30 trials
   on `suites/sample`, raw output committed (80% in both arms, not proven).
 

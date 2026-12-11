@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 from .agents.base import Agent, RunContext
-from .models import Condition, RunResult, SuiteRun
+from .models import Condition, Outcome, RunResult, SuiteRun
 from .suite import load_suite
 from .verify import run_check
 from .workspace import add_files, apply_condition, prepare_workspace, restore_protected_files
@@ -60,15 +60,20 @@ def run_suite(
                     ctx = RunContext(task=task, condition=cond, workspace=ws, rep=rep, seed=seed)
                     t0 = time.perf_counter()
                     info = agent.run(ctx)
-                    # Post-agent, pre-grading: restore the template's test files
-                    # (an agent must not grade against tests it rewrote), then
-                    # overlay held-out tests the agent never saw.
-                    restore_protected_files(task.template_dir, ws)
-                    if task.hidden_tests_dir:
-                        add_files(ws, task.hidden_tests_dir)
-                    outcome, verify_detail = run_check(
-                        task, ws, sandbox=sandbox, sandbox_image=sandbox_image,
-                        sandbox_network=sandbox_network)
+                    if info.error:
+                        # Infrastructure failure: not graded, so a server that
+                        # goes down is not counted as a failure of the model.
+                        outcome, verify_detail = Outcome.ERROR, ""
+                    else:
+                        # Post-agent, pre-grading: restore the template's test files
+                        # (an agent must not grade against tests it rewrote), then
+                        # overlay held-out tests the agent never saw.
+                        restore_protected_files(task.template_dir, ws)
+                        if task.hidden_tests_dir:
+                            add_files(ws, task.hidden_tests_dir)
+                        outcome, verify_detail = run_check(
+                            task, ws, sandbox=sandbox, sandbox_image=sandbox_image,
+                            sandbox_network=sandbox_network)
                     wall = time.perf_counter() - t0
                 finally:
                     if tmp_holder is not None:
@@ -78,7 +83,7 @@ def run_suite(
                 rr = RunResult(
                     task_id=task.id, condition=cond.name, rep=rep, outcome=outcome,
                     usage=info.usage, wall_time_s=wall, agent=agent.name, seed=seed,
-                    detail=detail,
+                    detail=detail, agent_detail=info.detail,
                 )
                 results.append(rr)
                 done += 1
