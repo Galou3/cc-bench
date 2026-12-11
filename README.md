@@ -213,6 +213,23 @@ ccbench run --suite suites/sample --conditions conditions \
 The adapter calls `claude -p ... --output-format json` in each workspace, parses
 real token/cost usage, and grades independently. Bring your own auth.
 
+### Or a local model, at zero API cost
+
+```bash
+ollama pull qwen2.5:3b
+ccbench run --suite suites/sample --conditions conditions \
+            --agent openai-compat --model qwen2.5:3b --reps 5
+```
+
+`openai-compat` talks to any OpenAI-compatible `/v1/chat/completions` API
+(default `--base-url http://localhost:11434/v1`, i.e. Ollama). It is single
+shot: the model sees the task and the workspace files and answers with whole
+files in `<file path="...">` blocks; paths outside the workspace are refused,
+and network or format errors count as agent failures. No tool loop, so the
+model cannot run the tests. A first 30-trial run of `qwen2.5:3b` on the sample
+suite is in [experiments/002-local-qwen2.5-3b](experiments/002-local-qwen2.5-3b/README.md)
+(80% in both arms, not proven).
+
 ## Use it on your own project (no tasks to write)
 
 The hard part of "measure on your own tasks" is writing the tasks. cc-bench builds
@@ -274,7 +291,7 @@ language-agnostic.
 | `ccbench ladder runs/latest` | pass rate per rung and the refute-vs-invent gap, paired by world |
 | `ccbench validate --suite DIR` | check every task discriminates (workspace fails, reference passes) |
 | `ccbench init` | scaffold a runnable starter suite + conditions into any repo |
-| `ccbench run --agent mock\|claude\|codex` | run a suite across conditions; save a report |
+| `ccbench run --agent mock\|claude\|codex\|openai-compat` | run a suite across conditions; save a report |
 | `ccbench run --seeds 0,1,2` | multi-seed run -> robustness (mean +/- SD per condition) |
 | `ccbench compare runA runB` | head-to-head of two runs (e.g. **claude vs codex**) |
 | `ccbench report <dir> [--html r.html]` | render Markdown/CSV/shareable HTML from a saved run |

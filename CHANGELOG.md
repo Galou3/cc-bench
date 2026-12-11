@@ -19,6 +19,13 @@ All notable changes to cc-bench are documented here. The format follows
   bootstrap was measured at 10-14% false positives and rejected).
 - Mock agent: `mock_success_prob_by_tag` plants per-rung effects so the ladder
   can be checked against a known gap.
+- `--agent openai-compat`: adapter for any OpenAI-compatible
+  `/v1/chat/completions` API, Ollama on localhost by default (`--base-url`,
+  `--model`, default `qwen2.5:3b`). Stdlib only. Single shot: whole files in
+  `<file path="...">` blocks, paths outside the workspace refused, network and
+  format errors graded as agent failures, tokens taken from the API usage block.
+- `experiments/002-local-qwen2.5-3b`: first real run of that adapter, 30 trials
+  on `suites/sample`, raw output committed (80% in both arms, not proven).
 
 ## [0.4.0] - 2026-07-02
 

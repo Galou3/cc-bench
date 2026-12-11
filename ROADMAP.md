@@ -52,6 +52,10 @@ See [PRIOR_ART.md](PRIOR_ART.md). The biggest levers, ordered:
    invent rungs on seeded worlds, `ccbench ladder`. Next: a pilot on a real agent
    (needs an explicit go, costs quota) to calibrate difficulty, then the theory,
    latent and transfer rungs.
+7. **Local models.** Shipped: `--agent openai-compat` (Ollama by default) and a
+   30-trial smoke result ([experiments/002](experiments/002-local-qwen2.5-3b/README.md)).
+   Next: a multi-turn loop where the model can run the visible tests, and runs
+   on harder suites, which the sample suite is not.
 
 ## SMART objectives (12-month horizon)
 
