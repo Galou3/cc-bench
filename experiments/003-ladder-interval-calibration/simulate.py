@@ -11,13 +11,14 @@ The output committed next to this file is ``output.txt``.
 
 from __future__ import annotations
 
+import importlib
 import random
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from ccbench.innovation import _t_mean_ci  # noqa: E402
+_t_mean_ci = importlib.import_module("ccbench.innovation")._t_mean_ci
 
 SEED = 20261211
 DRAWS = 20000
