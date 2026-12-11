@@ -364,6 +364,10 @@ def ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> list[Lad
                 hit = NLIFT_RE.search(r.detail or "")
                 if hit:
                     nl.append(float(hit.group(1)))
+                elif not r.passed:
+                    # Invalid submission or timeout: nothing unlocked, so 0, not
+                    # a trial dropped from the mean.
+                    nl.append(0.0)
         stats = {}
         for rung in RUNGS:
             vals = [v for (w, g), vs in by.items() if g == rung for v in vs]

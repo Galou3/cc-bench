@@ -186,6 +186,18 @@ def test_ladder_gap_ci_is_calibrated_under_null():
     assert false_pos / 300 <= 0.09
 
 
+def test_mean_nlift_counts_invalid_submissions_as_zero():
+    rows = [_rr("w1-invent", "c", 0, True, "INNOVATION rung=invent world=w1 pass=1 nlift=1.000")]
+    rows += [_rr("w1-invent", "c", rep, False,
+                 "invalid submission: missing output file: lib.json\n"
+                 "INNOVATION rung=invent world=w1 pass=0") for rep in range(1, 4)]
+    rows.append(RunResult(task_id="w1-invent", condition="c", rep=4, outcome=Outcome.TIMEOUT,
+                          usage=Usage(), wall_time_s=0.0, detail="verify_cmd timed out after 300s"))
+    row = ladder(SuiteRun(suite="s", agent="claude", conditions=("c",), results=tuple(rows)))[0]
+    assert row.rungs["invent"].rate == pytest.approx(0.2)
+    assert row.mean_nlift == pytest.approx(0.2)
+
+
 def _same_gap_run(worlds):
     rows = [_rr(f"w{w}-{rung}", "c", rep, rep < k)
             for w in range(1, worlds + 1) for rung, k in (("refute", 2), ("invent", 1))
