@@ -32,7 +32,9 @@ python -m ccbench.cli run --suite suites/sample \
 
 `raw/` holds the run as written by cc-bench (`meta.json`, `results.jsonl`) and
 the console output (`stdout.txt`). `report.md` is
-`ccbench report raw --conditions conditions`.
+`ccbench report raw --conditions conditions`. `raw/failures/` holds the
+`version.py` left by the model in each of the 6 failed trials, copied from the
+kept workspaces and named `<condition>-rep<N>-version.py`.
 
 ## Result
 
@@ -46,15 +48,21 @@ parse_version 2/5. Config lift of `with-claude-md`: +0.0% per task, CI
 [-20.0%, +20.0%], permutation p = 1.0000. Verdict: **not proven.**
 
 All 30 requests got a reply with file blocks (no network or format failure).
+`results.jsonl` alone does not show it: this run predates the `agent_detail`
+field, and two failures (`baseline` rep 0, `with-claude-md` rep 2) fail with the
+same pytest summary as the untouched stub. The evidence is indirect: the 24
+passing trials changed the stub, which fails, and the 6 files in
+`raw/failures/` all differ from the stub.
 Tokens reported by Ollama over the 30 trials: 12975 in, 3932 out.
 
 ## Reading
 
 - The model solves the two simplest tasks every time and fails
   `parse_version` 3 times out of 5 in each arm. The 6 failures were read one by
-  one: all are wrong code (missing or misplaced zero padding, unpacking a
-  1-part version into 3 names, returning 5-tuples), none is an adapter or grader
-  problem.
+  one in `raw/failures/`: all are wrong code (missing or misplaced zero padding,
+  unpacking a 1-part version into 3 names, returning 5-tuples), none is an
+  adapter or grader problem. Graded again against the suite's `test_version.py`,
+  each file fails with the test counts recorded in `results.jsonl`.
 - No difference between the arms, and with 3 tasks and 5 reps the CI on the
   difference spans 40 points: this run cannot detect anything but a very large
   effect. It does not show that CLAUDE.md is useless for this model.
