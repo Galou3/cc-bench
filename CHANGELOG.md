@@ -16,7 +16,11 @@ All notable changes to cc-bench are documented here. The format follows
   recall. Design and 43 sources in INNOVATION.md.
 - `ccbench ladder <run>`: pass rate per rung and the refute-vs-invent gap,
   paired by world, with a Student-t interval (a world-level percentile
-  bootstrap was measured at 10-14% false positives and rejected).
+  bootstrap gave 10.6% to 14.4% false positives and was rejected). No interval
+  below 3 worlds or when every world shows the same gap; mean `nlift` counts an
+  invent trial without a score as 0.
+- `experiments/003-ladder-interval-calibration`: the seeded simulation behind
+  the calibration figures of INNOVATION.md, with its output.
 - Mock agent: `mock_success_prob_by_tag` plants per-rung effects so the ladder
   can be checked against a known gap.
 - `--agent openai-compat`: adapter for any OpenAI-compatible

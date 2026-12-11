@@ -81,13 +81,24 @@ task, so "does setup X raise `invent` without raising `refute`" is a normal A/B.
 
 ## Statistics
 
-- The gap interval was calibrated by simulation: under a null gap its false
-  positive rate is 4.0-5.4% for 3 to 40 worlds. A percentile bootstrap over
-  worlds was rejected after measuring 10-14% false positives with 3-8 worlds.
-- With 6 reps per task, a gap of 0.9 vs 0.2 is detected 78% of the time with 3
-  worlds and over 99% with 5. Use at least 5 worlds, 10 for small effects.
-- `tests/test_innovation.py` checks the planted gap is recovered and the null
-  rate stays near 5%.
+Every figure below comes from
+`experiments/003-ladder-interval-calibration/simulate.py` (seeded; its output is
+committed as `output.txt`). Each row is 20000 simulated runs, so a share near
+5% carries a standard error of about 0.15 points.
+
+- Under a null gap (both rungs at the same pass rate of 0.2, 0.5 or 0.9, with 3
+  or 6 reps and 3 to 40 worlds) the interval excludes 0 in 0.04% to 6.3% of
+  runs. It is conservative with 3 or 4 worlds (at most 3.4%). From 5 worlds on
+  it ranges from 1.1% to 6.3%, so it is slightly above the nominal 5% in places
+  (worst case: 8 worlds with 3 reps).
+- A percentile bootstrap over worlds was rejected: 10.6% to 14.4% false
+  positives with 3 to 8 worlds (6 reps, pass rate 0.5, 4000 runs per row).
+- With 6 reps per task, a gap of 0.9 vs 0.2 gives an interval above 0 in 72.6%
+  of runs with 3 worlds (another 6.2% print no interval because every world
+  shows the same gap), 95.8% with 4 and 99.3% with 5. Use at least 5 worlds,
+  10 for small effects.
+- `tests/test_innovation.py` checks the planted gap is recovered and that the
+  null rate stays at or under 9% over 300 simulated runs of 5 worlds.
 
 ## Contamination
 

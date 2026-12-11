@@ -176,8 +176,8 @@ def test_ladder_recovers_planted_gap():
 
 
 def test_ladder_gap_ci_is_calibrated_under_null():
-    # A percentile bootstrap over few worlds gave 10-14% false positives; the
-    # t interval must stay near the nominal 5%.
+    # A percentile bootstrap over few worlds gave 10.6-14.4% false positives
+    # (experiments/003-ladder-interval-calibration); the t interval must not.
     rng = random.Random(2)
     false_pos = 0
     for _ in range(300):

@@ -332,8 +332,9 @@ T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2
 def _t_mean_ci(values):
     """95% Student-t interval of a mean over worlds.
 
-    A percentile bootstrap over 3-8 worlds was measured at 10-14% false positives
-    under a null gap, so the small-sample t interval is used instead.
+    A percentile bootstrap over 3-8 worlds gave 10.6% to 14.4% false positives
+    under a null gap (experiments/003-ladder-interval-calibration), so the
+    small-sample t interval is used instead.
 
     None below 3 worlds or when every world shows the same gap: the sample
     variance is then zero and the interval would collapse to a single point.
