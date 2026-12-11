@@ -35,6 +35,10 @@ def _build_agent(args: argparse.Namespace):
         if args.model:
             opts["model"] = args.model
         return make_agent("openai-compat", **opts)
+    if args.agent == "codex":
+        return make_agent("codex", **({"model": args.model} if args.model else {}))
+    if args.agent != "claude":
+        raise ValueError(f"agent '{args.agent}' is not wired into the CLI")
     opts = {
         "permission_mode": args.permission_mode,
         "allowed_tools": args.allowed_tools,
