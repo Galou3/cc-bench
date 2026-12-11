@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .agents import available_agents, make_agent
+from .agents.openai_compat import DEFAULT_BASE_URL
 from .analysis import (compare_all_stratified, compare_stratified, distinct_seeds,
                        robustness, sample_size_two_proportions, summarize_condition)
 from .doctor import apply_fixes, audit, health_score, render as render_doctor, summary as doctor_summary
@@ -29,6 +30,11 @@ from .validate import validate_suite
 def _build_agent(args: argparse.Namespace):
     if args.agent == "mock":
         return make_agent("mock", base_prob=args.mock_base_prob)
+    if args.agent == "openai-compat":
+        opts = {"base_url": args.base_url}
+        if args.model:
+            opts["model"] = args.model
+        return make_agent("openai-compat", **opts)
     opts = {
         "permission_mode": args.permission_mode,
         "allowed_tools": args.allowed_tools,
@@ -367,7 +373,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="run grading inside a sandbox (docker: isolated, no network)")
     r.add_argument("--sandbox-image", default="python:3.12-slim")
     r.add_argument("--sandbox-network", default="none", help="docker --network value (default: none)")
-    r.add_argument("--model", default=None, help="model for the claude agent")
+    r.add_argument("--model", default=None,
+                   help="model for the claude or openai-compat agent (openai-compat default: qwen2.5:3b)")
+    r.add_argument("--base-url", default=DEFAULT_BASE_URL,
+                   help="openai-compat API root (default: local Ollama)")
     r.add_argument("--permission-mode", default="acceptEdits", help="claude --permission-mode")
     r.add_argument("--allowed-tools", default="Edit,Write,Read", help="claude --allowedTools")
     r.set_defaults(func=_cmd_run)
@@ -429,6 +438,7 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--sandbox", default="none", choices=["none", "docker"])
     pv.add_argument("--mock-base-prob", type=float, default=0.5)
     pv.add_argument("--model", default=None)
+    pv.add_argument("--base-url", default=DEFAULT_BASE_URL)
     pv.add_argument("--permission-mode", default="acceptEdits")
     pv.add_argument("--allowed-tools", default="Edit,Write,Read")
     pv.set_defaults(func=_cmd_prove)

@@ -8,11 +8,13 @@ from .base import Agent, AgentRunInfo, RunContext
 from .claude_code import ClaudeCodeAgent, parse_claude_json
 from .codex import CodexAgent, parse_codex_output
 from .mock import MockAgent
+from .openai_compat import OpenAICompatAgent
 
 _REGISTRY = {
     "mock": MockAgent,
     "claude": ClaudeCodeAgent,
     "codex": CodexAgent,
+    "openai-compat": OpenAICompatAgent,
 }
 
 
@@ -41,6 +43,7 @@ __all__ = [
     "MockAgent",
     "ClaudeCodeAgent",
     "CodexAgent",
+    "OpenAICompatAgent",
     "parse_claude_json",
     "parse_codex_output",
     "make_agent",
