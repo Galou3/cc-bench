@@ -41,6 +41,7 @@ MAX_HELDOUT = 16
 MIN_HELDOUT = 10
 SOLVE_EXAMPLES = 8
 SOLVE_CHECKS = 30
+MIN_WORLDS_FOR_CI = 3
 GRADER = "_innov_grade.py"
 HIDDEN = "_innov_hidden.json"
 
@@ -333,8 +334,13 @@ def _t_mean_ci(values):
 
     A percentile bootstrap over 3-8 worlds was measured at 10-14% false positives
     under a null gap, so the small-sample t interval is used instead.
+
+    None below 3 worlds or when every world shows the same gap: the sample
+    variance is then zero and the interval would collapse to a single point.
     """
     n = len(values)
+    if n < MIN_WORLDS_FOR_CI or max(values) - min(values) < 1e-12:
+        return None
     mean = sum(values) / n
     sd = (sum((v - mean) ** 2 for v in values) / (n - 1)) ** 0.5
     t = T975[n - 2] if n - 1 <= len(T975) else 1.96 + 2.4 / (n - 1)
@@ -368,7 +374,7 @@ def ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> list[Lad
         diffs = [sum(by[(w, low)]) / len(by[(w, low)]) - sum(by[(w, high)]) / len(by[(w, high)])
                  for w in worlds]
         gap = sum(diffs) / len(diffs) if diffs else None
-        gap_ci = _t_mean_ci(diffs) if len(diffs) >= 2 else None
+        gap_ci = _t_mean_ci(diffs)
         rows.append(LadderRow(cond, stats, (sum(nl) / len(nl)) if nl else None, gap, gap_ci,
                               len(worlds)))
     return rows
@@ -389,7 +395,9 @@ def render_ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> s
         if row.gap is None:
             gap = "-"
         elif row.gap_ci is None:
-            gap = f"{row.gap:+.0%} (1 world, no CI)"
+            why = (f"needs {MIN_WORLDS_FOR_CI} worlds or more" if row.worlds < MIN_WORLDS_FOR_CI
+                   else "same gap in every world")
+            gap = f"{row.gap:+.0%} over {row.worlds} world(s), no CI ({why})"
         else:
             gap = f"{row.gap:+.0%} CI[{row.gap_ci[0]:+.0%}, {row.gap_ci[1]:+.0%}] over {row.worlds} worlds"
         lines.append(f"  {row.condition:18}{cells}{nl}   {gap}")
@@ -398,4 +406,5 @@ def render_ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> s
     return "\n".join(lines)
 
 
-__all__ = ["RUNGS", "make_world", "write_suite", "ladder", "render_ladder", "LadderRow"]
+__all__ = ["RUNGS", "MIN_WORLDS_FOR_CI", "make_world", "write_suite", "ladder", "render_ladder",
+           "LadderRow"]

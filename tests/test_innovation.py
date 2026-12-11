@@ -181,9 +181,42 @@ def test_ladder_gap_ci_is_calibrated_under_null():
     rng = random.Random(2)
     false_pos = 0
     for _ in range(300):
-        lo, hi = ladder(_sim_run(rng, {"refute": 0.5, "invent": 0.5}, worlds=5))[0].gap_ci
-        false_pos += lo > 0 or hi < 0
+        ci = ladder(_sim_run(rng, {"refute": 0.5, "invent": 0.5}, worlds=5))[0].gap_ci
+        false_pos += ci is not None and (ci[0] > 0 or ci[1] < 0)
     assert false_pos / 300 <= 0.09
+
+
+def _same_gap_run(worlds):
+    rows = [_rr(f"w{w}-{rung}", "c", rep, rep < k)
+            for w in range(1, worlds + 1) for rung, k in (("refute", 2), ("invent", 1))
+            for rep in range(3)]
+    return SuiteRun(suite="s", agent="claude", conditions=("c",), results=tuple(rows))
+
+
+def test_no_interval_below_three_worlds():
+    run = _sim_run(random.Random(3), {"refute": 0.9, "invent": 0.1}, worlds=2)
+    row = ladder(run)[0]
+    assert row.gap is not None and row.gap_ci is None and row.worlds == 2
+    out = render_ladder(run)
+    assert "over 2 world(s), no CI (needs 3 worlds or more)" in out and "CI[" not in out
+
+
+@pytest.mark.parametrize("worlds", [3, 6])
+def test_no_point_interval_when_every_world_shows_the_same_gap(worlds):
+    run = _same_gap_run(worlds)
+    row = ladder(run)[0]
+    assert row.gap == pytest.approx(1 / 3) and row.gap_ci is None
+    out = render_ladder(run)
+    assert f"+33% over {worlds} world(s), no CI (same gap in every world)" in out and "CI[" not in out
+
+
+@pytest.mark.parametrize("worlds, warned", [(2, True), (3, False)])
+def test_innovation_suite_warns_below_three_worlds(tmp_path, capsys, monkeypatch, worlds, warned):
+    from ccbench import cli
+    monkeypatch.setattr(cli, "write_suite", lambda *a, **k: [])
+    assert cli.main(["innovation-suite", "--out", str(tmp_path), "--worlds", str(worlds),
+                     "--no-validate"]) == 0
+    assert ("no interval on the gap below 3 worlds" in capsys.readouterr().out) is warned
 
 
 def test_ladder_reads_nlift_and_skips_errors():

@@ -19,7 +19,7 @@ from .fromrepo import add_task_to_suite, make_task
 from .fromgit import make_task_from_commit
 from .prove import CLAIMS, prove
 from .htmlreport import render_html
-from .innovation import RUNGS, render_ladder, write_suite
+from .innovation import MIN_WORLDS_FOR_CI, RUNGS, render_ladder, write_suite
 from .report import render_csv, render_markdown, render_run_comparison
 from .runner import load_run, run_suite, run_suite_seeds, save_run
 from .scaffold import next_steps, scaffold
@@ -239,6 +239,9 @@ def _cmd_fetch_suite(args: argparse.Namespace) -> int:
 def _cmd_innovation_suite(args: argparse.Namespace) -> int:
     print(f"generating {args.worlds} world(s) x 3 rungs from seed {args.seed} "
           "(about 15 s per world)...")
+    if args.worlds < MIN_WORLDS_FOR_CI:
+        print(f"note: `ccbench ladder` gives no interval on the gap below {MIN_WORLDS_FOR_CI} "
+              "worlds; INNOVATION.md advises 5 or more.")
     entries = write_suite(args.out, seed=args.seed, worlds=args.worlds)
     print(f"wrote {len(entries)} tasks to {args.out}")
     if not args.no_validate:

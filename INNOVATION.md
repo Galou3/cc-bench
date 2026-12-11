@@ -72,7 +72,9 @@ ccbench ladder runs/latest
 `innovation-suite` validates every task (the empty submission fails, the
 reference passes). `ladder` prints the pass rate of each rung per condition, the
 mean `nlift`, and the gap `refute - invent` paired by world, with a Student-t
-95% interval over worlds. The usual `ccbench report` gives the config lift per
+95% interval over worlds. No interval is printed below 3 worlds, or when every
+world shows exactly the same gap (zero variance across worlds): the output
+says so instead of showing an interval reduced to a point. The usual `ccbench report` gives the config lift per
 task, so "does setup X raise `invent` without raising `refute`" is a normal A/B.
 
 ## Statistics
