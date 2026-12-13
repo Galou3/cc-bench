@@ -9,9 +9,15 @@ import pytest
 
 from ccbench import innov_core as core
 from ccbench.agents import make_agent
-from ccbench.innovation import build_refute, ladder, make_world, render_ladder, write_suite
-from ccbench.models import Condition, Outcome, RunResult, SuiteRun, Task, Usage
 from ccbench.agents.base import RunContext
+from ccbench.innovation import (
+    build_refute,
+    ladder,
+    make_world,
+    render_ladder,
+    write_suite,
+)
+from ccbench.models import Condition, Outcome, RunResult, SuiteRun, Task, Usage
 from ccbench.validate import validate_suite
 
 
@@ -29,7 +35,7 @@ def _grade(suite_dir, tid, files, tmp_path):
     for name, obj in files.items():
         (ws / name).write_text(obj if isinstance(obj, str) else json.dumps(obj), encoding="utf-8")
     shutil.copytree(base / "hidden", ws, dirs_exist_ok=True)
-    proc = subprocess.run([sys.executable, "-I", "_innov_grade.py", "grade"], cwd=ws,
+    proc = subprocess.run([sys.executable, "-I", "_innov_grade.py", "grade"], check=False, cwd=ws,
                           capture_output=True, text=True, timeout=300)
     return proc.returncode, proc.stdout
 
@@ -110,7 +116,7 @@ def test_true_blocks_pass_even_renamed_and_nested(suite, tmp_path):
     {"a": []}, {f"d{i}": ["reverse"] for i in range(9)}, {"Bad-Name": ["reverse"]},
 ])
 def test_malformed_lib_fails_cleanly(suite, tmp_path, bad):
-    rc, out = _grade(suite, "w1-invent", {"lib.json": bad if isinstance(bad, str) else bad}, tmp_path)
+    rc, out = _grade(suite, "w1-invent", {"lib.json": bad}, tmp_path)
     assert rc == 1 and "invalid submission" in out
 
 
@@ -142,7 +148,7 @@ def test_planted_stdlib_module_cannot_hijack_grader(suite, tmp_path):
 def test_search_is_budgeted_and_finds_short_chains():
     xs = [[3, -1, 2], [0, 5, 5, 1]]
     ys = [core.apply_chain(["sort_asc", "cumsum"], x) for x in xs]
-    prog, used = core.search(xs, ys, {})
+    prog, _used = core.search(xs, ys, {})
     assert prog is not None and core.apply_chain(prog, xs[0]) == ys[0]
     assert core.search(xs, [[42], [42]], {}, budget=50) == (None, 50)
 

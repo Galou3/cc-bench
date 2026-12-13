@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 MAX_LEN = 40
@@ -71,7 +72,7 @@ BASE = {
     "rotate": lambda xs: xs[1:] + xs[:1],
     "evens_idx": lambda xs: xs[::2],
     "cumsum": _cumsum,
-    "diffs": lambda xs: [b - a for a, b in zip(xs, xs[1:])],
+    "diffs": lambda xs: [b - a for a, b in pairwise(xs)],
     "dedup": _dedup,
     "running_max": _running_max,
     "mirror": lambda xs: xs + xs[::-1],

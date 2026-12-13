@@ -11,15 +11,23 @@ from pathlib import Path
 from . import __version__
 from .agents import available_agents, make_agent
 from .agents.openai_compat import DEFAULT_BASE_URL
-from .analysis import (compare_all_stratified, compare_stratified, distinct_seeds,
-                       robustness, sample_size_two_proportions, summarize_condition)
-from .doctor import apply_fixes, audit, health_score, render as render_doctor, summary as doctor_summary
+from .analysis import (
+    compare_all_stratified,
+    compare_stratified,
+    distinct_seeds,
+    robustness,
+    sample_size_two_proportions,
+    summarize_condition,
+)
+from .doctor import apply_fixes, audit, health_score
+from .doctor import render as render_doctor
+from .doctor import summary as doctor_summary
 from .fetchsuite import convert_polyglot, fetch_polyglot
-from .fromrepo import add_task_to_suite, make_task
 from .fromgit import make_task_from_commit
-from .prove import CLAIMS, prove
+from .fromrepo import add_task_to_suite, make_task
 from .htmlreport import render_html
 from .innovation import MIN_WORLDS_FOR_CI, RUNGS, render_ladder, write_suite
+from .prove import CLAIMS, prove
 from .report import render_csv, render_markdown, render_run_comparison
 from .runner import load_run, run_suite, run_suite_seeds, save_run
 from .scaffold import next_steps, scaffold
@@ -90,8 +98,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
     agent = _build_agent(args)
     print(f"Running suite '{args.suite}' x {len(conditions)} conditions x {args.reps} reps "
           f"with agent '{agent.name}'...")
-    sbox = dict(sandbox=args.sandbox, sandbox_image=args.sandbox_image,
-                sandbox_network=args.sandbox_network)
+    sbox = {"sandbox": args.sandbox, "sandbox_image": args.sandbox_image,
+            "sandbox_network": args.sandbox_network}
     if args.seeds:
         seeds = [int(s) for s in args.seeds.split(",") if s.strip() != ""]
         run = run_suite_seeds(
@@ -224,7 +232,7 @@ def _cmd_prove(args: argparse.Namespace) -> int:
 
 
 def _cmd_fetch_suite(args: argparse.Namespace) -> int:
-    print(f"fetching pinned polyglot snapshot (cached after first run)...")
+    print("fetching pinned polyglot snapshot (cached after first run)...")
     root = fetch_polyglot(args.cache_dir)
     entries = convert_polyglot(root, args.lang, args.out, limit=args.n)
     print(f"converted {len(entries)} {args.lang} exercises into {args.out} "

@@ -6,15 +6,20 @@ import json
 import shutil
 import tempfile
 import time
+from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Sequence
 
 from .agents.base import Agent, RunContext
 from .models import Condition, Outcome, RunResult, SuiteRun
 from .suite import load_suite
 from .verify import run_check
-from .workspace import add_files, apply_condition, prepare_workspace, restore_protected_files
+from .workspace import (
+    add_files,
+    apply_condition,
+    prepare_workspace,
+    restore_protected_files,
+)
 
 ProgressFn = Callable[[int, int, RunResult], None]
 
@@ -191,4 +196,4 @@ def load_run(run_dir: str | Path) -> SuiteRun:
     )
 
 
-__all__ = ["run_suite", "run_suite_seeds", "save_run", "load_run", "ProgressFn"]
+__all__ = ["ProgressFn", "load_run", "run_suite", "run_suite_seeds", "save_run"]

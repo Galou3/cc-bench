@@ -159,7 +159,7 @@ def _chain(concepts, combo):
 
 
 def _adjacent(combo):
-    return set(zip(combo, combo[1:]))
+    return set(itertools.pairwise(combo))
 
 
 def build_invent(rng, concepts, probes):
@@ -415,5 +415,12 @@ def render_ladder(run: SuiteRun, low: str = "refute", high: str = "invent") -> s
     return "\n".join(lines)
 
 
-__all__ = ["RUNGS", "MIN_WORLDS_FOR_CI", "make_world", "write_suite", "ladder", "render_ladder",
-           "LadderRow"]
+__all__ = [
+    "MIN_WORLDS_FOR_CI",
+    "RUNGS",
+    "LadderRow",
+    "ladder",
+    "make_world",
+    "render_ladder",
+    "write_suite",
+]

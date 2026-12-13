@@ -42,7 +42,7 @@ class Task:
     tags: tuple[str, ...] = ()
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Task":
+    def from_dict(cls, d: dict[str, Any]) -> Task:
         return cls(
             id=str(d["id"]),
             prompt=str(d["prompt"]),
@@ -81,7 +81,7 @@ class Condition:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Condition":
+    def from_dict(cls, d: dict[str, Any]) -> Condition:
         return cls(
             name=str(d["name"]),
             description=str(d.get("description", "")),
@@ -102,7 +102,7 @@ class Usage:
     cost_usd: float = 0.0
     num_turns: int = 0
 
-    def __add__(self, other: "Usage") -> "Usage":
+    def __add__(self, other: Usage) -> Usage:
         if not isinstance(other, Usage):
             return NotImplemented
         return Usage(
@@ -123,7 +123,7 @@ class Usage:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "Usage":
+    def from_dict(cls, d: dict[str, Any]) -> Usage:
         return cls(
             input_tokens=int(d.get("input_tokens", 0)),
             output_tokens=int(d.get("output_tokens", 0)),
@@ -166,7 +166,7 @@ class RunResult:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "RunResult":
+    def from_dict(cls, d: dict[str, Any]) -> RunResult:
         return cls(
             task_id=str(d["task_id"]),
             condition=str(d["condition"]),
@@ -206,7 +206,7 @@ class SuiteRun:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "SuiteRun":
+    def from_dict(cls, d: dict[str, Any]) -> SuiteRun:
         return cls(
             suite=str(d["suite"]),
             agent=str(d["agent"]),
@@ -217,4 +217,4 @@ class SuiteRun:
         )
 
 
-__all__ = ["Outcome", "Task", "Condition", "Usage", "RunResult", "SuiteRun"]
+__all__ = ["Condition", "Outcome", "RunResult", "SuiteRun", "Task", "Usage"]

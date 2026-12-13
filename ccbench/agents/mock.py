@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import shutil
-from pathlib import Path
 
 from ..models import Usage
 from .base import AgentRunInfo, RunContext
@@ -21,7 +20,7 @@ def _uniform01(seed: int | None, task_id: str, condition: str, rep: int) -> floa
     SHA-256 of the coordinates -> first 64 bits / 2**64. Pure function of inputs,
     so parallel execution can't perturb it (unlike a call-order counter).
     """
-    key = f"{seed}|{task_id}|{condition}|{rep}".encode("utf-8")
+    key = f"{seed}|{task_id}|{condition}|{rep}".encode()
     digest = hashlib.sha256(key).hexdigest()
     return int(digest[:16], 16) / 2**64
 

@@ -218,5 +218,13 @@ class OpenAICompatAgent:
         return AgentRunInfo(usage, note + warn)
 
 
-__all__ = ["OpenAICompatAgent", "parse_reply", "parse_files", "safe_target", "write_files",
-           "collect_files", "DEFAULT_BASE_URL", "DEFAULT_MODEL"]
+__all__ = [
+    "DEFAULT_BASE_URL",
+    "DEFAULT_MODEL",
+    "OpenAICompatAgent",
+    "collect_files",
+    "parse_files",
+    "parse_reply",
+    "safe_target",
+    "write_files",
+]
