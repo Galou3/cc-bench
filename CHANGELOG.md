@@ -6,6 +6,8 @@ All notable changes to cc-bench are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 - `ccbench innovation-suite`: the innovation ladder. Each seeded world hides 4
   reusable building blocks and yields three execution-graded tasks: refute a
@@ -39,6 +41,15 @@ All notable changes to cc-bench are documented here. The format follows
   which the runner records as `error` without grading.
 - `experiments/002-local-qwen2.5-3b`: first real run of that adapter, 30 trials
   on `suites/sample`, raw output committed (80% in both arms, not proven).
+
+### Fixed
+- `ccbench run --agent codex` built the claude agent: `_build_agent` fell back
+  to claude for any agent other than mock. codex is now built, and an agent
+  name the CLI cannot build raises instead of falling back.
+
+### Changed
+- ruff findings cleared in the files touched by this release (sorted imports
+  and `__all__`, `itertools.pairwise`, unused import). No behaviour change.
 
 ## [0.4.0] - 2026-07-02
 
@@ -127,7 +138,8 @@ First public release.
 - 64 tests including a seeded **calibration** proof; sample suites in Python and
   JavaScript; MIT licensed.
 
-[Unreleased]: https://github.com/Galou3/cc-bench/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Galou3/cc-bench/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Galou3/cc-bench/releases/tag/v0.2.0
